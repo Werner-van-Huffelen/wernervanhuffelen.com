@@ -47,13 +47,31 @@
      animation on the homepage the loading state, hide rest of the UI (subheader & menubar)"). Nothing is built here:
      while html.intro-load is set, the nav, the hero's sentence and what follows the hero are held back (css/intro.css)
      and the hero plays as it always does, the word rolling from sketched to shipped as the dot runs the timeline.
-     When "shipped" lands, the rest fades in. */
-  var LAND = 4850;                                                           /* the dot reaches Shipped this long after the hero's animation starts (css/heroes-c.css: 93.25% of 5.2s) */
+     When "shipped" lands, the headline goes back to its own size and place and the rest fades in. */
+  var LAND = 3360, HOLD = 280;                                               /* the dot reaches Shipped 3.36s after the hero's animation starts (93.25% of 3.6s, css/intro.css); then a short rest on the word */
+  /* while it loads the headline is larger and stands lower, its foot where the sentence's foot will be (2026-12-09,
+     Werner: "make the title bigger and move it down, after the animation is done, move it to its original place and
+     scale it down to the original size"). How much larger: up to 1.6, less where the longest word or the hero's
+     height leaves less room (a phone has room for very little). Set as --intro-s and --intro-dy for css/intro.css */
+  function fit() {
+    var h = d.querySelector('.cx-1 h1'), lede = d.querySelector('.cx-1 .lede'), sec = d.querySelector('.cx-1');
+    if (!h || !sec) { r.classList.add('intro-set'); return; }
+    var was = h.style.transform; h.style.transition = 'none'; h.style.transform = 'none';
+    var hb = h.getBoundingClientRect(), cs = getComputedStyle(sec), room = sec.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var dy = lede ? Math.max(0, lede.getBoundingClientRect().bottom - hb.bottom) : 0, wide = 0, rg = d.createRange();
+    [].forEach.call(h.querySelectorAll('.roll>span>span'), function (w) { rg.selectNodeContents(w); wide = Math.max(wide, rg.getBoundingClientRect().width); });
+    var k = Math.min(1.6, wide ? room / wide * 0.98 : 1.6, hb.height ? (hb.bottom + dy - sec.getBoundingClientRect().top - 72) / hb.height : 1.6);
+    h.style.transform = was; void h.offsetWidth; h.style.transition = '';
+    r.style.setProperty('--intro-s', Math.max(1, k).toFixed(3)); r.style.setProperty('--intro-dy', dy.toFixed(1) + 'px');
+    r.classList.add('intro-set');
+  }
   function load() {
     if (live) live.finish(true);
     var over = false, timer = 0, roll = d.querySelector('.cx-1 .roll>span');
     r.classList.remove('intro-hold', 'intro-wait', 'intro-shown'); r.classList.add('intro-load');
-    var started = function (e) { if (e.target !== roll) return; clearTimeout(timer); timer = setTimeout(finish, LAND); };
+    r.classList.remove('intro-set'); fit();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (!over) fit(); });   /* the headline's font may arrive after the first measure */
+    var started = function (e) { if (e.target !== roll) return; clearTimeout(timer); timer = setTimeout(finish, LAND + HOLD); };
     var finish = function () {
       if (over) return; over = true; clearTimeout(timer);
       if (roll) roll.removeEventListener('animationstart', started);
