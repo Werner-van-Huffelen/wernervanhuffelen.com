@@ -1,7 +1,8 @@
 /* ==========================================================================
    Intro · three loading intros for the homepage, to choose from (js/intro.js)
 
-   1 · Zero to one     a big light numeral counts 0.00 to 1.00 along the ruler, then the sheet lifts like a curtain
+   1 · Zero to one     on the page's own background: a big light numeral counts 0.00 to 1.00 along the hero's timeline,
+                       then the nav and the hero's text fade in
    2 · Full stop       the name rises, the violet full stop lands, floods the screen and opens as an iris onto the page
    3 · Construction    the grid is drawn, a frame grows to the window's size, the squares dissolve in the hero's wave
 
@@ -22,16 +23,24 @@ html.intro-live::before{display:none}
 .intro .i-stop{display:inline-block;width:.17em;height:.17em;margin-left:.04em;border-radius:50%;background:var(--stop)}
 
 /* ---------- 1 · Zero to one ---------- */
-.intro-a .i-sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
-  padding:28px var(--im) 30px;background:var(--paper);border-bottom:1px solid var(--stop);
-  transition:transform 1s var(--iio)}
-.intro-a.out .i-sheet{transform:translateY(-101%)}
-.intro-a .i-top{display:flex;justify-content:space-between;gap:16px;opacity:0;transition:opacity .5s}
-.intro-a.on .i-top{opacity:1}
-.intro-a .i-top .i-stop{width:6px;height:6px;margin-left:6px;vertical-align:1px}
-.intro-a .i-low{display:flex;flex-direction:column}
-.intro-a .i-num{display:flex;align-items:baseline;font:300 clamp(7rem,27vw,25rem)/.78 var(--display);letter-spacing:-.05em;
-  margin-left:-.04em;padding-bottom:.12em;overflow:hidden}
+/* on the page's own background: nothing covers the page. While the intro runs (html.intro-wait) the nav, the hero's
+   text and timeline and what follows the hero are held back; they fade in when it leaves. The hero's grid, a child of
+   its ruler, stays */
+html[data-intro="a"].intro-hold::before{display:none}
+html[data-intro="a"].intro-wait .nav,
+html[data-intro="a"].intro-wait .cx-1 .lead-in,
+html[data-intro="a"].intro-wait .cx-1 .under,
+html[data-intro="a"].intro-wait .cx-1 .ruler>:not(.grid),
+html[data-intro="a"].intro-wait main>:not(.heroes),
+html[data-intro="a"].intro-wait .foot{opacity:0}
+html[data-intro="a"]:not(.intro-wait) .nav,
+html[data-intro="a"]:not(.intro-wait) .cx-1 .lead-in,
+html[data-intro="a"]:not(.intro-wait) .cx-1 .under,
+html[data-intro="a"]:not(.intro-wait) .cx-1 .ruler>:not(.grid){transition:opacity .9s ease}
+.intro-a .i-low{position:absolute;transition:opacity .45s ease,transform .6s var(--iio)}
+.intro-a.out .i-low{opacity:0;transform:translateY(-12px)}
+.intro-a .i-num{position:absolute;left:0;bottom:calc(100% + clamp(14px,2.6vh,30px));display:flex;align-items:baseline;white-space:nowrap;
+  font:300 clamp(7rem,27vw,25rem)/.78 var(--display);letter-spacing:-.05em;margin-left:-.04em;padding-bottom:.12em;overflow:hidden}
 .intro-a .i-num>span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--io)}
 .intro-a.on .i-num>span{transform:none}
 .intro-a .i-d{width:.6em;text-align:center}
@@ -40,13 +49,14 @@ html.intro-live::before{display:none}
 .intro-a.done .i-one{width:auto;font-weight:700}
 .intro-a .i-num .i-stop{transform:scale(0);transition:transform .4s var(--iback) .15s}
 .intro-a.done .i-num .i-stop{transform:none}
-.intro-a .i-rule{position:relative;height:1px;margin-top:clamp(12px,2.4vh,28px);background:var(--line)}
+.intro-a .i-rule{position:relative;height:1px;opacity:0;transition:opacity .5s}
+.intro-a.on .i-rule,.intro-a.on .i-ends{opacity:1}
 .intro-a .i-rule::before,.intro-a .i-rule::after{content:"";position:absolute;top:0;width:1px;height:12px;background:var(--ink)}
 .intro-a .i-rule::before{left:0} .intro-a .i-rule::after{right:0}
 .intro-a .i-fill{position:absolute;inset:0;background:var(--stop);transform-origin:0 50%;transform:scaleX(var(--p,0))}
 .intro-a .i-dot{position:absolute;top:50%;left:calc(var(--p,0) * 100%);width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--stop);
   box-shadow:0 0 0 6px rgba(var(--acc,124,107,255),.16)}
-.intro-a .i-ends{display:flex;justify-content:space-between;margin-top:20px}
+.intro-a .i-ends{display:flex;justify-content:space-between;margin-top:22px;opacity:0;transition:opacity .5s}
 
 /* ---------- 2 · Full stop ---------- */
 .intro-b .i-paper{position:absolute;inset:0;background:var(--paper)}

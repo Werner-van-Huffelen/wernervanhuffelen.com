@@ -42,20 +42,22 @@
 
   var V = {};
 
-  /* 1 · Zero to one: the numeral counts 0.00 to 1.00 while the dot runs the ruler; at 1 the full stop lands and the
-     sheet lifts. The count hesitates twice, as a real load does. */
+  /* 1 · Zero to one, on the page's own background (2026-12-09, Werner: "use the same background as the website, simply
+     remove the menu bar and text, that fades in after the load"). Nothing covers the page: its nav and the hero's text
+     and timeline are held back (css/intro.css) and the numeral counts 0.00 to 1.00 over the hero's grid, its ruler
+     lying on the hero's own timeline. At 1 the full stop lands, the count fades and the page's own parts fade in.
+     The count hesitates twice, as a real load does. */
   V.a = function (run, reveal, end) {
-    var o = run.root;
+    var o = run.root, L = lattice(), sec = d.querySelector('.cx-1'), cols = 32, H = innerHeight, y = L.y0;
+    try { cols = parseFloat(getComputedStyle(sec).getPropertyValue('--cols')) || 32; } catch (e) { cols = innerWidth <= 760 ? 16 : 32; }
+    if (!(y > H * 0.4 && y < H - 40)) y = H - 146;                          /* no timeline in view: where the hero keeps it */
     o.innerHTML =
-      '<div class="i-sheet">' +
-        '<div class="i-top"><span class="i-mono">Werner van Huffelen<i class="i-stop"></i></span><span class="i-mono">Portfolio / ' + new Date().getFullYear() + '</span></div>' +
-        '<div class="i-low">' +
-          '<div class="i-num" aria-hidden="true"><span class="i-d i-one">0</span><span class="i-frac"><span>.</span><span class="i-d">0</span><span class="i-d">0</span></span><i class="i-stop"></i></div>' +
-          '<div class="i-rule"><i class="i-fill"></i><i class="i-dot"></i></div>' +
-          '<div class="i-ends"><span class="i-mono">Zero</span><span class="i-mono">One</span></div>' +
-        '</div>' +
+      '<div class="i-low" style="left:' + L.x0.toFixed(2) + 'px;width:' + (cols * L.c).toFixed(2) + 'px;top:' + y.toFixed(2) + 'px">' +
+        '<div class="i-num" aria-hidden="true"><span class="i-d i-one">0</span><span class="i-frac"><span>.</span><span class="i-d">0</span><span class="i-d">0</span></span><i class="i-stop"></i></div>' +
+        '<div class="i-rule"><i class="i-fill"></i><i class="i-dot"></i></div>' +
+        '<div class="i-ends"><span class="i-mono">Zero</span><span class="i-mono">One</span></div>' +
       '</div>';
-    var ds = o.querySelectorAll('.i-d'), sheet = o.querySelector('.i-sheet');
+    var ds = o.querySelectorAll('.i-d'), low = o.querySelector('.i-low');
     var curve = function (t) {                                               /* 0 to .31, a breath, to .68, a breath, to 1 */
       if (t < 0.3) return 0.31 * inOut(t / 0.3);
       if (t < 0.38) return 0.31;
@@ -67,11 +69,11 @@
     run.at(350, function () {
       run.tween(1500, function (t) {
         var p = curve(t), n = Math.round(p * 100);
-        sheet.style.setProperty('--p', p.toFixed(4));
+        low.style.setProperty('--p', p.toFixed(4));
         ds[0].textContent = n >= 100 ? 1 : 0; ds[1].textContent = Math.floor(n % 100 / 10); ds[2].textContent = n % 10;
       }, function () {
         o.classList.add('done');
-        run.at(620, function () { reveal(); o.classList.add('out'); run.at(1000, end); });
+        run.at(700, function () { o.classList.add('out'); run.at(380, function () { reveal(); run.at(300, end); }); });
       });
     });
   };
