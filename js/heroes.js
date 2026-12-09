@@ -90,10 +90,12 @@
        the middle and thinner towards its rim; a tile the brush has left fades like any lit square. The portrait is n
        squares a side, from column i0, on the n rows above the timeline. */
     var who = sec.querySelector('.who'), pic = who && who.querySelector('img'), tiles = {}, held = [], map = null, n = 0, i0 = 0, gen = 0, made = false;
-    var REACH = 3.4, CORE = 1.7;                                           /* the brush, in squares: its rim and its full middle */
+    var REACH0 = 3.4, CORE0 = 1.7, REACH = REACH0, CORE = CORE0;                                           /* the brush, in squares: its rim and its full middle */
     function wipe() { for (var k in tiles) if (tiles[k].el.parentNode) who.removeChild(tiles[k].el); tiles = {}; held = []; }
     function frame(s) {                                                    /* 0 while the portrait is not on the page, or not loaded yet */
       if (!who || !pic || still || !s.c) return 0;
+      var wide = Math.max(1, (parseFloat(getComputedStyle(sec).getPropertyValue('--cols')) || 32) / 32);   /* on the largest screens the squares are half as wide (64 across): the brush keeps its size on the screen */
+      REACH = REACH0 * wide; CORE = CORE0 * wide;
       var w = who.getBoundingClientRect(), k = Math.round(w.width / s.c);
       if (!k || !pic.complete || !pic.naturalWidth) return 0;
       if (k !== n) { wipe(); n = k; map = null; who.style.setProperty('--n', n); }
@@ -159,6 +161,7 @@
       var ox = W - x0, oy = yl, B = DEEP * c, far = 0;                      /* it starts where the dot rests */
       [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (p) { far = Math.max(far, Math.sqrt((p[0] - ox) * (p[0] - ox) + (p[1] - oy) * (p[1] - oy))); });
       var cols = Math.round((W - 2 * x0) / c), j0 = -Math.ceil(yl / c), j1 = Math.ceil((H - yl) / c);
+      var q = Math.max(1, cols / 32); B *= q;                              /* on the largest screens the squares are half as wide (64 across, css/heroes-c.css): the wave keeps its depth and pace across the hero */
       var mx = 0.56 * W, mrx = 0.74 * W, mry = 720;                         /* the grid's own fade (css/heroes-c.css): the wave fades with it */
       var rs = getComputedStyle(d.documentElement), lav = rs.getPropertyValue('--lav').trim() || '#e2dcff';   /* the portrait's ground: light purple, or dark olive on the dark page */
       var acc = rs.getPropertyValue('--acc').trim() || '124,107,255', A = function (a) { return 'rgba(' + acc + ',' + a + ')'; };   /* the accent: violet, or lime on the dark page */
@@ -173,7 +176,7 @@
       ruler.appendChild(cv);
       var t0 = performance.now();
       (function step(t) {
-        var R = (t - t0) / 1000 * SPEED * c, i, j, x, y, dist, u, al, nx, ny, r, px, py, g;
+        var R = (t - t0) / 1000 * SPEED * q * c, i, j, x, y, dist, u, al, nx, ny, r, px, py, g;
         if (me !== run || R - B > far) { drop(); return; }
         cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, W, H);
         /* a soft light under the squares, where the wave is */
@@ -191,7 +194,7 @@
           if (R <= dist) continue;
           px = i - i0; py = j + k;
           if (k && px >= 0 && py >= 0 && px < k && py < k && map[py * k + px]) {          /* a square of the portrait: as under the pointer */
-            u = (R - dist) / (STAY * c);                                                   /* it holds a little longer, so the face is whole for a moment */
+            u = (R - dist) / (STAY * q * c);                                                   /* it holds a little longer, so the face is whole for a moment */
             if (u >= 1) continue;
             al = u < 0.08 ? u / 0.08 : u < 0.45 ? 1 : Math.pow(1 - (u - 0.45) / 0.55, 1.4);
             cx.globalAlpha = al;

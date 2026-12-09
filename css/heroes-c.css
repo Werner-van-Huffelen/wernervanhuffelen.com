@@ -229,3 +229,22 @@
   @keyframes ccol{from{opacity:0}}
   @keyframes cping{0%{opacity:.9;transform:scale(.1)}100%{opacity:0;transform:scale(3.2)}}
 }
+
+/* the largest screens, from 2500px wide (2026-12-09, Werner, a screenshot of a screen some 3800px wide: "on large
+   screens the rectangles are becoming too big also the header and profile pic could be bigger (screens above 2500px)").
+   A square was still 1/32 of the timeline, 115px on that screen; here it is 1/64, so 57px there and 37px at 2560,
+   about what a laptop shows. Every sixteenth line meets a tick, as every eighth did. What was counted in squares is
+   counted in twice as many: the portrait's middle stays on the three-quarter tick. The headline grows past 120px, to
+   132px at 2560 and at most 184px, and the sentence with it, to at most 44px. The portrait is up to 1200px, no more
+   than .6 of the hero's height (it was at most 800px). js/heroes.js reads --cols and measures the rest */
+@media (min-width:2500px){
+  .cx-1{--c:1.5625cqw;--cols:64}
+  .cx-1 .lead-in{padding-bottom:calc(var(--c) * 3)}
+  .cx-1 .who{left:calc(var(--m) + var(--c) * 48);width:calc(var(--c) * 24)}
+  @supports (width:round(down,1px,1px)){ .cx-1 .who{width:round(down,min(calc(var(--c) * 32),calc(var(--hh) * .6),1200px),calc(var(--c) * 2))} }
+  .cx-1 .who .halo{width:calc(var(--c) * 24);height:calc(var(--c) * 24);margin:calc(var(--c) * -12)}   /* the light behind the brush, which js/heroes.js widens to match */
+}
+@media (min-width:2500px) and (orientation:landscape){
+  .cx-1{--hs:clamp(120px,min(calc(4vw + 30px),calc(var(--hh) * .12)),184px)}
+  .cx-1 .lead-in .lede{font-size:round(nearest,clamp(32px,calc(var(--hs) * .262),44px),4px)}
+}

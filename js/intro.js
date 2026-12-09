@@ -1,7 +1,7 @@
 /* Intro · the homepage's loading state (css/intro.css has what it is). The hero's own "Zero to shipped" animation
    is the loading state (2026-12-09, Werner: "make the Zero to shipped animation on the homepage the loading state,
    hide rest of the UI (subheader & menubar)"). Nothing is built here: while html.intro-load is set (the script in the
-   page's head sets it, once a session), the nav, the hero's sentence and what follows the hero are held back and the
+   page's head sets it, on every visit), the nav, the hero's sentence and what follows the hero are held back and the
    hero plays, the word rolling from sketched to shipped as the dot runs the timeline. When "shipped" lands, the
    headline goes back to its own size and place and the rest fades in. A click, a key or a scroll shows it at once. */
 (function () {
