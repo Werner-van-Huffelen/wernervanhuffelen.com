@@ -1,8 +1,8 @@
 /* ==========================================================================
    Intro · three loading intros for the homepage, to choose from (js/intro.js)
 
-   1 · Zero to one     on the page's own background: a big light numeral counts 0.00 to 1.00 along the hero's timeline,
-                       then the nav and the hero's text fade in
+   1 · Zero to shipped the hero's own animation is the loading state: the nav and the hero's sentence wait until
+                       "shipped" lands, then fade in
    2 · Full stop       the name rises, the violet full stop lands, floods the screen and opens as an iris onto the page
    3 · Construction    the grid is drawn, a frame grows to the window's size, the squares dissolve in the hero's wave
 
@@ -22,41 +22,18 @@ html.intro-live::before{display:none}
 .intro .i-mono{font:400 12px/1.45 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--grey)}
 .intro .i-stop{display:inline-block;width:.17em;height:.17em;margin-left:.04em;border-radius:50%;background:var(--stop)}
 
-/* ---------- 1 · Zero to one ---------- */
-/* on the page's own background: nothing covers the page. While the intro runs (html.intro-wait) the nav, the hero's
-   text and timeline and what follows the hero are held back; they fade in when it leaves. The hero's grid, a child of
-   its ruler, stays */
-html[data-intro="a"].intro-hold::before{display:none}
-html[data-intro="a"].intro-wait .nav,
-html[data-intro="a"].intro-wait .cx-1 .lead-in,
-html[data-intro="a"].intro-wait .cx-1 .under,
-html[data-intro="a"].intro-wait .cx-1 .ruler>:not(.grid),
-html[data-intro="a"].intro-wait main>:not(.heroes),
-html[data-intro="a"].intro-wait .foot{opacity:0}
-html[data-intro="a"]:not(.intro-wait) .nav,
-html[data-intro="a"]:not(.intro-wait) .cx-1 .lead-in,
-html[data-intro="a"]:not(.intro-wait) .cx-1 .under,
-html[data-intro="a"]:not(.intro-wait) .cx-1 .ruler>:not(.grid){transition:opacity .9s ease}
-.intro-a .i-low{position:absolute;transition:opacity .45s ease,transform .6s var(--iio)}
-.intro-a.out .i-low{opacity:0;transform:translateY(-12px)}
-.intro-a .i-num{position:absolute;left:0;bottom:calc(100% + clamp(14px,2.6vh,30px));display:flex;align-items:baseline;white-space:nowrap;
-  font:300 clamp(7rem,27vw,25rem)/.78 var(--display);letter-spacing:-.05em;margin-left:-.04em;padding-bottom:.12em;overflow:hidden}
-.intro-a .i-num>span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--io)}
-.intro-a.on .i-num>span{transform:none}
-.intro-a .i-d{width:.6em;text-align:center}
-.intro-a .i-frac{display:inline-flex;align-items:baseline;max-width:2em;transition:max-width .5s var(--io),opacity .25s;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
-.intro-a.done .i-frac{max-width:0;opacity:0}
-.intro-a.done .i-one{width:auto;font-weight:700}
-.intro-a .i-num .i-stop{transform:scale(0);transition:transform .4s var(--iback) .15s}
-.intro-a.done .i-num .i-stop{transform:none}
-.intro-a .i-rule{position:relative;height:1px;opacity:0;transition:opacity .5s}
-.intro-a.on .i-rule,.intro-a.on .i-ends{opacity:1}
-.intro-a .i-rule::before,.intro-a .i-rule::after{content:"";position:absolute;top:0;width:1px;height:12px;background:var(--ink)}
-.intro-a .i-rule::before{left:0} .intro-a .i-rule::after{right:0}
-.intro-a .i-fill{position:absolute;inset:0;background:var(--stop);transform-origin:0 50%;transform:scaleX(var(--p,0))}
-.intro-a .i-dot{position:absolute;top:50%;left:calc(var(--p,0) * 100%);width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--stop);
-  box-shadow:0 0 0 6px rgba(var(--acc,124,107,255),.16)}
-.intro-a .i-ends{display:flex;justify-content:space-between;margin-top:22px;opacity:0;transition:opacity .5s}
+/* ---------- 1 · Zero to shipped ---------- */
+/* the hero's own animation is the loading state: nothing covers the page. While it plays (html.intro-load) the nav,
+   the hero's sentence and what follows the hero are held back; when "shipped" lands they fade in (html.intro-shown).
+   !important: the sentence comes in by an animation of its own (css/contrast.css, lede-in), which would win otherwise */
+html.intro-load .nav,
+html.intro-load .cx-1 .lede,
+html.intro-load main>:not(.heroes),
+html.intro-load .foot{opacity:0!important;pointer-events:none}
+html.intro-shown .nav,
+html.intro-shown .cx-1 .lead-in .lede{animation:intro-in .9s ease both}
+html.intro-shown .cx-1 .lead-in .lede{animation-delay:.12s}
+@keyframes intro-in{from{opacity:0}}
 
 /* ---------- 2 · Full stop ---------- */
 .intro-b .i-paper{position:absolute;inset:0;background:var(--paper)}

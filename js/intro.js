@@ -1,5 +1,6 @@
 /* Intro · three loading intros for the homepage, to choose from (css/intro.css has what each one is).
-   Intro.play('a' | 'b' | 'c') builds one over the page, runs it and takes it away again. When the intro starts to
+   Intro.play('a' | 'b' | 'c') runs one: 'a' holds the page's own parts back while the hero plays, 'b' and 'c' build a
+   layer over the page and take it away again. When the intro starts to
    leave, the document gets an 'intro:reveal' event (the hero waits for it, js/heroes.js); when it is gone, 'intro:done'.
    A click, a key or the wheel skips it. The page's head decides whether one plays at all (index.html). */
 (function () {
@@ -42,41 +43,31 @@
 
   var V = {};
 
-  /* 1 · Zero to one, on the page's own background (2026-12-09, Werner: "use the same background as the website, simply
-     remove the menu bar and text, that fades in after the load"). Nothing covers the page: its nav and the hero's text
-     and timeline are held back (css/intro.css) and the numeral counts 0.00 to 1.00 over the hero's grid, its ruler
-     lying on the hero's own timeline. At 1 the full stop lands, the count fades and the page's own parts fade in.
-     The count hesitates twice, as a real load does. */
-  V.a = function (run, reveal, end) {
-    var o = run.root, L = lattice(), sec = d.querySelector('.cx-1'), cols = 32, H = innerHeight, y = L.y0;
-    try { cols = parseFloat(getComputedStyle(sec).getPropertyValue('--cols')) || 32; } catch (e) { cols = innerWidth <= 760 ? 16 : 32; }
-    if (!(y > H * 0.4 && y < H - 40)) y = H - 146;                          /* no timeline in view: where the hero keeps it */
-    o.innerHTML =
-      '<div class="i-low" style="left:' + L.x0.toFixed(2) + 'px;width:' + (cols * L.c).toFixed(2) + 'px;top:' + y.toFixed(2) + 'px">' +
-        '<div class="i-num" aria-hidden="true"><span class="i-d i-one">0</span><span class="i-frac"><span>.</span><span class="i-d">0</span><span class="i-d">0</span></span><i class="i-stop"></i></div>' +
-        '<div class="i-rule"><i class="i-fill"></i><i class="i-dot"></i></div>' +
-        '<div class="i-ends"><span class="i-mono">Zero</span><span class="i-mono">One</span></div>' +
-      '</div>';
-    var ds = o.querySelectorAll('.i-d'), low = o.querySelector('.i-low');
-    var curve = function (t) {                                               /* 0 to .31, a breath, to .68, a breath, to 1 */
-      if (t < 0.3) return 0.31 * inOut(t / 0.3);
-      if (t < 0.38) return 0.31;
-      if (t < 0.66) return 0.31 + 0.37 * inOut((t - 0.38) / 0.28);
-      if (t < 0.72) return 0.68;
-      return 0.68 + 0.32 * inOut((t - 0.72) / 0.28);
+  /* 1 · Zero to shipped: the hero's own animation is the loading state (2026-12-09, Werner: "make the Zero to shipped
+     animation on the homepage the loading state, hide rest of the UI (subheader & menubar)"). Nothing is built here:
+     while html.intro-load is set, the nav, the hero's sentence and what follows the hero are held back (css/intro.css)
+     and the hero plays as it always does, the word rolling from sketched to shipped as the dot runs the timeline.
+     When "shipped" lands, the rest fades in. */
+  var LAND = 4850;                                                           /* the dot reaches Shipped this long after the hero's animation starts (css/heroes-c.css: 93.25% of 5.2s) */
+  function load() {
+    if (live) live.finish(true);
+    var over = false, timer = 0, roll = d.querySelector('.cx-1 .roll>span');
+    r.classList.remove('intro-hold', 'intro-wait', 'intro-shown'); r.classList.add('intro-load');
+    var started = function (e) { if (e.target !== roll) return; clearTimeout(timer); timer = setTimeout(finish, LAND); };
+    var finish = function () {
+      if (over) return; over = true; clearTimeout(timer);
+      if (roll) roll.removeEventListener('animationstart', started);
+      ['keydown', 'wheel', 'pointerdown', 'touchmove'].forEach(function (t) { removeEventListener(t, skip, true); });
+      r.classList.remove('intro-load'); r.classList.add('intro-shown'); live = null;
+      d.dispatchEvent(new CustomEvent('intro:done'));
     };
-    run.at(30, function () { o.classList.add('on'); });
-    run.at(350, function () {
-      run.tween(1500, function (t) {
-        var p = curve(t), n = Math.round(p * 100);
-        low.style.setProperty('--p', p.toFixed(4));
-        ds[0].textContent = n >= 100 ? 1 : 0; ds[1].textContent = Math.floor(n % 100 / 10); ds[2].textContent = n % 10;
-      }, function () {
-        o.classList.add('done');
-        run.at(700, function () { o.classList.add('out'); run.at(380, function () { reveal(); run.at(300, end); }); });
-      });
-    });
-  };
+    var skip = function (e) { if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return; finish(); };
+    ['keydown', 'wheel', 'pointerdown', 'touchmove'].forEach(function (t) { addEventListener(t, skip, { capture: true, passive: true }); });
+    if (roll) roll.addEventListener('animationstart', started);
+    timer = setTimeout(finish, roll ? LAND + 2500 : 0);                     /* should the hero never start: do not keep the page back */
+    live = { finish: finish };
+    d.dispatchEvent(new CustomEvent('intro:reveal'));
+  }
 
   /* 2 · Full stop: the name rises, the stop lands, grows over the whole screen, then opens from the same point */
   V.b = function (run, reveal, end) {
@@ -167,7 +158,7 @@
   };
 
   function play(name) {
-    if (!V[name]) name = 'a';
+    if (name === 'a' || !V[name]) { load(); return null; }
     if (live) live.finish(true);
     var o = el('div', 'intro intro-' + name), run = Run(o), over = false, shown = false;
     o.setAttribute('aria-hidden', 'true');
@@ -192,7 +183,8 @@
   /* the page asked for one (the script in its head set data-intro before the first paint): wait a moment for the
      headline's font, so the type does not change under the intro, then play */
   var want = r.getAttribute('data-intro');
-  if (want && r.classList.contains('intro-hold')) {
+  if (want === 'a' && r.classList.contains('intro-load')) load();
+  else if (want && r.classList.contains('intro-hold')) {
     var go = function () { if (go.done) return; go.done = true; play(want); };
     r.classList.add('intro-wait');
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(go);

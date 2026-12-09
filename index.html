@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap">
 <link rel="stylesheet" href="css/contrast.css?v=d151">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
-<!-- the loading intro, three to choose from: /?intro=1 (Zero to one), /?intro=2 (Full stop), /?intro=3 (Construction). Without the parameter none plays; nor for a visitor who asked for less motion -->
+<!-- the loading intro, three to choose from: /?intro=1 (Zero to shipped: the hero's own animation, the nav and the sentence held back until it lands), /?intro=2 (Full stop), /?intro=3 (Construction). Without the parameter none plays; nor for a visitor who asked for less motion -->
 <link rel="stylesheet" href="css/intro.css?v=d151">
-<script>(function(r){try{var m=/[?&]intro=([123abc])/.exec(location.search),n=m&&({1:'a',2:'b',3:'c'}[m[1]]||m[1]);if(n&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.setAttribute('data-intro',n);r.classList.add('intro-hold','intro-wait')}}catch(e){}})(document.documentElement)</script>
+<script>(function(r){try{var m=/[?&]intro=([123abc])/.exec(location.search),n=m&&({1:'a',2:'b',3:'c'}[m[1]]||m[1]);if(n&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.setAttribute('data-intro',n);if(n==='a')r.classList.add('intro-load');else r.classList.add('intro-hold','intro-wait')}}catch(e){}})(document.documentElement)</script>
 <script defer src="js/intro.js?v=d151"></script>
 <script defer src="js/contrast.js?v=d151"></script>
 <link rel="stylesheet" href="css/heroes.css?v=d151">
