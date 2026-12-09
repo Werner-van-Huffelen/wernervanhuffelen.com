@@ -16,11 +16,6 @@
     b.style.setProperty('--sy', (r.top + r.height / 2 - ty - o.top).toFixed(1) + 'px');
   }
   function start(sec) {
-    /* a loading intro is still over the page (js/intro.js): the hero starts when the intro begins to leave */
-    if (d.documentElement.classList.contains('intro-wait')) {
-      if (!sec._held) { sec._held = true; d.addEventListener('intro:reveal', function () { if (!sec.classList.contains('on')) start(sec); }, { once: true }); }
-      return;
-    }
     sec.classList.add('on');
     var g = sec.querySelector('.glass');
     if (g) setTimeout(function () { g.classList.add('live'); }, 2400);      /* after the ribs have formed, they answer fast */
