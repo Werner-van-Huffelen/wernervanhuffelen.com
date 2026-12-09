@@ -4,8 +4,8 @@
    The hero's own "Zero to shipped" animation is the loading state: nothing covers the page. While it plays
    (html.intro-load) the nav, the hero's sentence and what follows the hero are held back, and the headline is larger
    and stands lower; when "shipped" lands the headline goes back to its own size and place and the rest fades in
-   (html.intro-shown). It plays once a session (the script in the page's head decides); on later visits the hero
-   runs the same way with everything already in place. A visitor who asked for less motion gets none of it.
+   (html.intro-shown). It plays on every visit to the page, except on a link into it such as /#work (the script in the page's
+   head decides). A visitor who asked for less motion gets none of it.
    (Two other intros were tried and left out, a violet full stop that flooded the screen and a grid drawn line by line.)
    !important: the sentence comes in by an animation of its own (css/contrast.css, lede-in), which would win otherwise
    ========================================================================== */

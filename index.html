@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap">
 <link rel="stylesheet" href="css/contrast.css?v=d151">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
-<!-- the loading state (css/intro.css, js/intro.js): the hero's own animation, the nav and the sentence held back until "shipped" lands. Once a session, not on a link into the page (/#work), not for a visitor who asked for less motion; should js/intro.js never arrive, the page shows itself after 8s -->
-<link rel="stylesheet" href="css/intro.css?v=d152">
-<script>(function(r){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;r.setAttribute('data-intro','');var s=null;try{s=sessionStorage.getItem('intro');sessionStorage.setItem('intro','1')}catch(e){}if(!s&&!location.hash){r.classList.add('intro-load');setTimeout(function(){if(!r.classList.contains('intro-shown'))r.classList.remove('intro-load')},8000)}}catch(e){}})(document.documentElement)</script>
-<script defer src="js/intro.js?v=d152"></script>
+<!-- the loading state (css/intro.css, js/intro.js): the hero's own animation, the nav and the sentence held back until "shipped" lands. On every visit (2026-12-09, Werner: "make it play on every visit"; it was once a session), not on a link into the page (/#work), not for a visitor who asked for less motion; should js/intro.js never arrive, the page shows itself after 8s -->
+<link rel="stylesheet" href="css/intro.css?v=d153">
+<script>(function(r){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;r.setAttribute('data-intro','');if(!location.hash){r.classList.add('intro-load');setTimeout(function(){if(!r.classList.contains('intro-shown'))r.classList.remove('intro-load')},8000)}}catch(e){}})(document.documentElement)</script>
+<script defer src="js/intro.js?v=d153"></script>
 <script defer src="js/contrast.js?v=d151"></script>
 <link rel="stylesheet" href="css/heroes.css?v=d151">
 <link rel="stylesheet" href="css/heroes-c.css?v=d151">
