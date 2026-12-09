@@ -48,7 +48,7 @@
      while html.intro-load is set, the nav, the hero's sentence and what follows the hero are held back (css/intro.css)
      and the hero plays as it always does, the word rolling from sketched to shipped as the dot runs the timeline.
      When "shipped" lands, the headline goes back to its own size and place and the rest fades in. */
-  var LAND = 3360, HOLD = 280;                                               /* the dot reaches Shipped 3.36s after the hero's animation starts (93.25% of 3.6s, css/intro.css); then a short rest on the word */
+  var LAND = 3300, HOLD = 60;                                                /* "shipped" has rolled in and the dot is coming to rest 3.3s after the hero's animation starts (css/intro.css: 3.6s in all); the headline moves off as it does */
   /* while it loads the headline is larger and stands lower, its foot where the sentence's foot will be (2026-12-09,
      Werner: "make the title bigger and move it down, after the animation is done, move it to its original place and
      scale it down to the original size"). How much larger: up to 1.6, less where the longest word or the hero's
