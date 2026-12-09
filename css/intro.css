@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Intro · the homepage's loading state (js/intro.js; 2026-12-09)
+
+   The hero's own "Zero to shipped" animation is the loading state: nothing covers the page. While it plays
+   (html.intro-load) the nav, the hero's sentence and what follows the hero are held back, and the headline is larger
+   and stands lower; when "shipped" lands the headline goes back to its own size and place and the rest fades in
+   (html.intro-shown). It plays once a session (the script in the page's head decides); on later visits the hero
+   runs the same way with everything already in place. A visitor who asked for less motion gets none of it.
+   (Two other intros were tried and left out, a violet full stop that flooded the screen and a grid drawn line by line.)
+   !important: the sentence comes in by an animation of its own (css/contrast.css, lede-in), which would win otherwise
+   ========================================================================== */
+
+html.intro-load .nav,
+html.intro-load .cx-1 .lede,
+html.intro-load main>:not(.heroes),
+html.intro-load .foot{opacity:0!important;pointer-events:none}
+html.intro-shown .nav,
+html.intro-shown .cx-1 .lead-in .lede{animation:intro-in .9s ease both}
+html.intro-shown .nav{animation-delay:.3s}
+html.intro-shown .cx-1 .lead-in .lede{animation-delay:.4s}
+@keyframes intro-in{from{opacity:0}}
+/* while it loads the headline is larger and stands lower (js/intro.js measures how much: --intro-s, --intro-dy), and
+   goes back to its own size and place when "shipped" has landed. Unseen for the instant before it is measured */
+html.intro-load .cx-1 h1{transform:translateY(var(--intro-dy,0px)) scale(var(--intro-s,1));transform-origin:0 100%}
+html.intro-load:not(.intro-set) .cx-1 h1{opacity:0}
+html[data-intro] .cx-1 h1{transform-origin:0 100%;transition:transform .9s cubic-bezier(.65,0,.2,1)}
+/* and the hero runs in one movement (2026-12-09, Werner: "make it feel more fluid, it feels like there is a short delay
+   between each step which make it feel laggy"). On the page the dot goes tick by tick and rests on each; here it runs
+   the whole timeline without stopping, slowing only as it arrives, and each word rolls in as the dot passes its tick
+   (at 23%, 41% and 60% of the run; "shipped" as it comes to rest). 3.6s in all, where the page's takes 5.2s */
+@media (prefers-reduced-motion:no-preference){
+  html[data-intro] .cx-1.on .roll>span,
+  html[data-intro] .cx-1.on .ruler .dot,
+  html[data-intro] .cx-1.on .fill{animation-duration:3.6s;animation-delay:.15s}
+  html[data-intro] .cx-1.on .roll>span{animation-name:intro-roll}
+  html[data-intro] .cx-1.on .ruler .dot{animation-name:intro-run;animation-timing-function:cubic-bezier(.3,.2,.6,1)}
+  html[data-intro] .cx-1.on .fill{animation-name:intro-fill;animation-timing-function:cubic-bezier(.3,.2,.6,1)}
+  html[data-intro] .cx-1.on .tick,
+  html[data-intro] .cx-1.on .tick span{animation-delay:.15s}
+  html[data-intro] .cx-1.on .tick:nth-last-child(4),html[data-intro] .cx-1.on .tick:nth-last-child(4) span{animation-delay:.92s}
+  html[data-intro] .cx-1.on .tick:nth-last-child(3),html[data-intro] .cx-1.on .tick:nth-last-child(3) span{animation-delay:1.56s}
+  html[data-intro] .cx-1.on .tick:nth-last-child(2),html[data-intro] .cx-1.on .tick:nth-last-child(2) span{animation-delay:2.24s}
+  html[data-intro] .cx-1.on .tick:nth-last-child(1),html[data-intro] .cx-1.on .tick:nth-last-child(1) span{animation-delay:3.1s}
+  @keyframes intro-run{from{translate:0}to{translate:100cqw}}
+  @keyframes intro-fill{from{clip-path:inset(0 calc(100% - var(--m)) 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes intro-roll{
+    0%,18%{transform:translateY(0);animation-timing-function:cubic-bezier(.6,0,.3,1)}
+    28%,36%{transform:translateY(-20%);animation-timing-function:cubic-bezier(.6,0,.3,1)}
+    46%,55%{transform:translateY(-40%);animation-timing-function:cubic-bezier(.6,0,.3,1)}
+    65%,76%{transform:translateY(-60%);animation-timing-function:cubic-bezier(.6,0,.3,1)}
+    88%,100%{transform:translateY(-80%)}
+  }
+}
