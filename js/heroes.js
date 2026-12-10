@@ -75,11 +75,15 @@
     try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* keep moving */ }
     function size() {                                                      /* a square: the ruler's travel (the section's content width) over --cols, as css/heroes-c.css draws it (it was read off the grid's tile, which is no longer a tile) */
       var cs = getComputedStyle(sec), m = parseFloat(cs.paddingLeft), w = sec.getBoundingClientRect().width - m - parseFloat(cs.paddingRight);
-      return { c: w / (parseFloat(cs.getPropertyValue('--cols')) || 32), m: m, r: grid.getBoundingClientRect() };
+      /* h: how far under the grid's top the timeline lies; ry: how far up and down the grid's fade reaches. 1200 and 720px,
+         but on the largest screens the grid is taller and shows up to .8 of the hero's height (--gh, --gv, css/heroes-c.css) */
+      var gv = parseFloat(cs.getPropertyValue('--gv')) || 0;
+      return { c: w / (parseFloat(cs.getPropertyValue('--cols')) || 32), m: m, r: grid.getBoundingClientRect(), h: parseFloat(cs.getPropertyValue('--gh')) || 1200,
+        ry: gv ? Math.max(720, (sec.getBoundingClientRect().height * gv - 146) / 0.72) : 720 };
     }
     function light(i, j, s) {
       var el = d.createElement('i');
-      el.className = 'lit'; el.style.left = (s.m + i * s.c) + 'px'; el.style.top = (1200 + j * s.c) + 'px';
+      el.className = 'lit'; el.style.left = (s.m + i * s.c) + 'px'; el.style.top = (s.h + j * s.c) + 'px';
       grid.appendChild(el);
       var gone = function () { if (el.parentNode) el.parentNode.removeChild(el); };
       el.addEventListener('animationend', gone); setTimeout(gone, 1700);
@@ -162,7 +166,7 @@
       [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (p) { far = Math.max(far, Math.sqrt((p[0] - ox) * (p[0] - ox) + (p[1] - oy) * (p[1] - oy))); });
       var cols = Math.round((W - 2 * x0) / c), j0 = -Math.ceil(yl / c), j1 = Math.ceil((H - yl) / c);
       var q = Math.max(1, cols / 32); B *= q;                              /* on the largest screens the squares are half as wide (64 across, css/heroes-c.css): the wave keeps its depth and pace across the hero */
-      var mx = 0.56 * W, mrx = 0.74 * W, mry = 720;                         /* the grid's own fade (css/heroes-c.css): the wave fades with it */
+      var mx = 0.56 * W, mrx = 0.74 * W, mry = s.ry;                         /* the grid's own fade (css/heroes-c.css): the wave fades with it */
       var rs = getComputedStyle(d.documentElement), lav = rs.getPropertyValue('--lav').trim() || '#e2dcff';   /* the portrait's ground: light purple, or dark olive on the dark page */
       var acc = rs.getPropertyValue('--acc').trim() || '124,107,255', A = function (a) { return 'rgba(' + acc + ',' + a + ')'; };   /* the accent: violet, or lime on the dark page */
       var drop = function () { if (cv.parentNode) cv.parentNode.removeChild(cv); };
@@ -221,7 +225,7 @@
     sec.addEventListener('pointermove', function (e) {
       var s = size();
       if (!s.c) return;
-      var gx = (e.clientX - s.r.left - s.m) / s.c, gy = (e.clientY - s.r.top - 1200) / s.c, i = Math.floor(gx), j = Math.floor(gy), key = i + ',' + j;
+      var gx = (e.clientX - s.r.left - s.m) / s.c, gy = (e.clientY - s.r.top - s.h) / s.c, i = Math.floor(gx), j = Math.floor(gy), key = i + ',' + j;
       var k = e.pointerType === 'touch' ? 0 : frame(s), on = false;       /* a finger does not brush the picture in: only the wave shows it */
       if (k) {
         on = brush(gx - i0, gy + k) > 0 && has(i - i0, j + k);              /* on the picture itself the brush is the light */
@@ -249,7 +253,7 @@
       function box(el) { if (!el) return null; var r = d.createRange(); r.selectNodeContents(el); var b = r.getBoundingClientRect(); return b.width ? b : null; }
       function spot() {
         var s = size(); if (!s.c) return null;
-        var sr = sec.getBoundingClientRect(), line = s.r.top + 1200, keep = [], pad = s.c * 0.55, cols = Math.floor((s.r.width - 2 * s.m) / s.c);
+        var sr = sec.getBoundingClientRect(), line = s.r.top + s.h, keep = [], pad = s.c * 0.55, cols = Math.floor((s.r.width - 2 * s.m) / s.c);
         /* the headline's own words (its lines are a block as wide as the page, and the rolling word's column reaches past its window) */
         var h1 = sec.querySelector('h1'), roll = h1 && h1.querySelector('.roll'), lead = h1 && h1.querySelector('span[aria-hidden]');
         var zero = lead && lead.firstChild && lead.firstChild.nodeType === 3 ? (function () { var r = d.createRange(); r.selectNodeContents(lead.firstChild); return r.getBoundingClientRect(); })() : null;
@@ -267,11 +271,11 @@
           for (var i = 0; i <= cols; i++) {
             var k = i + ',' + j, x = s.r.left + s.m + i * s.c, y = line + j * s.c;
             if (used[k]) continue;
-            var dx = (x - s.r.left - 0.56 * s.r.width) / (0.74 * s.r.width), dy = (y - line) / 720;
+            var dx = (x - s.r.left - 0.56 * s.r.width) / (0.74 * s.r.width), dy = (y - line) / s.ry;
             if (dx * dx + dy * dy > 0.72 * 0.72) continue;                      /* where the grid's mask is all but gone */
             if (keep.some(function (b) { return x > b.left - pad && x < b.right + pad && y > b.top - pad && y < b.bottom + pad; })) continue;
             if (live.some(function (o) { return Math.abs(o.x - x) < s.c * 4 && Math.abs(o.y - y) < s.c * 4; })) continue;     /* apart from the others */
-            (rows[j] = rows[j] || []).push({ k: k, x: x, y: y, left: s.m + i * s.c, top: 1200 + j * s.c });
+            (rows[j] = rows[j] || []).push({ k: k, x: x, y: y, left: s.m + i * s.c, top: s.h + j * s.c });
           }
         }
         free = Object.keys(rows);
@@ -315,7 +319,10 @@
       if (!h1 || !leadIn || !inner || !last) return;
       h1.style.fontSize = ''; h1.style.translate = ''; leadIn.style.transform = ''; leadIn.style.translate = '';
       var s = size(); if (!s.c) return;
-      var y0 = s.r.top + 1200, p = restOf();
+      /* measured with the headline at its own size and place: while the page loads it is larger and lower (css/intro.css) */
+      var tf = h1.style.transform, tn = h1.style.transition; h1.style.transition = 'none'; h1.style.transform = 'none';
+      var y0 = s.r.top + s.h, p = restOf();
+      h1.style.transform = tf; void h1.offsetWidth; h1.style.transition = tn;
       /* (2026-11-16, Werner: "reduce the gap between the title and subheader on the hero"): the headline alone was no
          longer moved, as lifting it to a line changed the gap under it with the width (31 to 85px). Then (2026-11-17,
          Werner: "can you make sure that the dot on the hero title sits on the grid again"): the headline and the sentence
@@ -334,11 +341,12 @@
     sec._follow = function () {
       if (!dot || still) return;
       var me = ++run, t0 = performance.now(), col = null, swept = false;
+      var sweep = parseFloat(getComputedStyle(sec).getPropertyValue('--sweep')) || 5050;   /* when the wave starts, in ms: with the loading state the dot is faster and the wave leaves as the headline moves back (css/intro.css) */
       (function step(t) {
         if (me !== run || t - t0 > 6200) return;
         var s = size(), b = dot.getBoundingClientRect(), i = Math.floor((b.left + b.width / 2 - s.r.left - s.m) / s.c + 0.001);
         if (s.c && i !== col) { col = i; light(i, -1, s); light(i, 0, s); }
-        if (!swept && t - t0 > 5050) { swept = true; wave(me); }            /* .5s + three legs + .65s: the dot is on Shipped */
+        if (!swept && t - t0 > sweep) { swept = true; wave(me); }            /* .5s + three legs + .65s: the dot is on Shipped */
         requestAnimationFrame(step);
       })(t0);
     };
