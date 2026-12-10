@@ -81,10 +81,11 @@
    to whole device pixels (a 22.56px square is drawn 22.67px), and the error added up square by square, a pixel or
    two off by the timeline's end and more towards the hero's top, while the ticks, the dots and the full stop sit
    where the squares really are. A repeating gradient has nothing to round: its lines fall at m + k·c exactly */
-.cx-1 .grid{position:absolute;left:0;right:0;top:-1201px;height:2400px;z-index:-1;pointer-events:none;
-  background:repeating-linear-gradient(180deg,var(--line) 1200px,var(--line) 1201px,transparent 1201px,transparent calc(1200px + var(--c))),repeating-linear-gradient(90deg,var(--line) var(--m),var(--line) calc(var(--m) + 1px),transparent calc(var(--m) + 1px),transparent calc(var(--m) + var(--c)));
+.cx-1{--gh:1200px}   /* the grid reaches this far above and below the timeline (js/heroes.js and js/contrast.js read it); more on the largest screens, at the file's end */
+.cx-1 .grid{position:absolute;left:0;right:0;top:calc(-1px - var(--gh));height:calc(2 * var(--gh));z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(180deg,var(--line) var(--gh),var(--line) calc(var(--gh) + 1px),transparent calc(var(--gh) + 1px),transparent calc(var(--gh) + var(--c))),repeating-linear-gradient(90deg,var(--line) var(--m),var(--line) calc(var(--m) + 1px),transparent calc(var(--m) + 1px),transparent calc(var(--m) + var(--c)));
   -webkit-mask-image:radial-gradient(ellipse 74% 30% at 56% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 74% 30% at 56% 50%,#000 30%,transparent 100%)}
-.cx-1 .grid .pin{left:calc(var(--m) + var(--c) * var(--i));top:calc(1200px + var(--c) * var(--j))}
+.cx-1 .grid .pin{left:calc(var(--m) + var(--c) * var(--i));top:calc(var(--gh) + var(--c) * var(--j))}
 /* 2026-11-15 (Werner): the grid does not end on a hard edge. The hero clips what reaches past its foot (heroes.css:
    overflow:clip), 146px under the timeline at every width, and the grid was still at full strength there, so its last
    row was cut straight across. A wash of the page's own colour lies over the grid's last 110px (from just under the
@@ -239,6 +240,12 @@
    than .6 of the hero's height (it was at most 800px). js/heroes.js reads --cols and measures the rest */
 @media (min-width:2500px){
   .cx-1{--c:1.5625cqw;--cols:64}
+  /* the squares reach higher (2026-12-10, Werner: "extend the rectangles more on larger screens to 80vh"): the grid's fade
+     ended 720px above the timeline at every size, a third of the way up a tall screen. Here its squares show up to .8 of
+     the hero's height, counted from its foot (146px under the timeline), and the grid itself is taller to hold them.
+     --gv tells js/heroes.js, which fades the wave and places the dots by the same measure */
+  .cx-1{--gh:2000px;--gv:.8}
+  .cx-1 .grid{-webkit-mask-image:radial-gradient(ellipse 74% max(720px,calc((var(--hh) * .8 - 146px) / .72)) at 56% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 74% max(720px,calc((var(--hh) * .8 - 146px) / .72)) at 56% 50%,#000 30%,transparent 100%)}
   .cx-1 .lead-in{padding-bottom:calc(var(--c) * 3)}
   .cx-1 .who{left:calc(var(--m) + var(--c) * 48);width:calc(var(--c) * 24)}
   @supports (width:round(down,1px,1px)){ .cx-1 .who{width:round(down,min(calc(var(--c) * 32),calc(var(--hh) * .6),1200px),calc(var(--c) * 2))} }

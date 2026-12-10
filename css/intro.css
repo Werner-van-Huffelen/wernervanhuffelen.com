@@ -29,6 +29,11 @@ html[data-intro] .cx-1 h1{transform-origin:0 100%;transition:transform .9s cubic
    the whole timeline without stopping, slowing only as it arrives, and each word rolls in as the dot passes its tick
    (at 23%, 41% and 60% of the run; "shipped" as it comes to rest). 3.6s in all, where the page's takes 5.2s */
 @media (prefers-reduced-motion:no-preference){
+  /* the wave over the grid leaves as the headline starts back, not after it (2026-12-10, Werner: "make sure the ripple
+     effect happens simultaneously as the text moves, no waiting time"): js/heroes.js starts it --sweep ms after the hero
+     does, which is the .15s delay here and the 3.36s after which js/intro.js lets the headline go. It was 5.05s, the
+     slower hero's time, so the wave came a second and a half late */
+  html[data-intro] .cx-1{--sweep:3510}
   html[data-intro] .cx-1.on .roll>span,
   html[data-intro] .cx-1.on .ruler .dot,
   html[data-intro] .cx-1.on .fill{animation-duration:3.6s;animation-delay:.15s}

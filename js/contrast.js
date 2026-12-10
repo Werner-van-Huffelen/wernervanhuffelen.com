@@ -45,7 +45,7 @@
       if (g) {
         sc = g.closest('.cx-1'); cs = getComputedStyle(sc); gr = g.getBoundingClientRect(); m = parseFloat(cs.paddingLeft);
         s = (sc.getBoundingClientRect().width - m - parseFloat(cs.paddingRight)) / (parseFloat(cs.getPropertyValue('--cols')) || 32);   /* as js/heroes.js measures it */
-        if (s > 0) return { c: s, x0: gr.left + m, y0: gr.top + 1200 };
+        if (s > 0) return { c: s, x0: gr.left + m, y0: gr.top + (parseFloat(cs.getPropertyValue('--gh')) || 1200) };   /* --gh: the timeline's depth in the grid, more on the largest screens (css/heroes-c.css) */
       }
       m = parseFloat(getComputedStyle(d.querySelector('.foot') || d.body).paddingLeft) || 16;
       s = (W - 2 * m) / (W <= 760 ? 16 : 32);
