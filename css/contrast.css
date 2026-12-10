@@ -800,6 +800,12 @@ html:not(.js) .svc .tog{display:none}
    too", after the hero's headline and portrait grew there, css/heroes-c.css): it was 52px tall with 16px type on a
    screen of 3840px. Here it is 72px with 22px type, and its buttons, its gaps and the small pill it shrinks to on the
    way down grow with it, by about 1.375. Last in the file, so it also stands over the touch sizes above */
+/* and wider margins there (2026-12-10, Werner: "can you increase the margins on screens larger than 2500 px instead"):
+   the page's margin was at most 80px, so on a 3840 screen the hero, the work and the footer ran almost edge to edge
+   while the menu bar stopped at 2400px. Now the content is at most 2400px wide too, centred, its edges under the menu
+   bar's: 720px a side at 3840, still 80px at 2560. Everything measured from --m follows (the hero's grid and timeline,
+   the cards, the footer) */
+@media (min-width:2500px){ :root{ --m:max(80px,calc((100vw - 2400px) / 2)); } }
 @media (min-width:2500px){
   .nav{top:16px;margin-top:16px;height:72px;gap:28px;padding:0 8px 0 28px;font-size:22px}
   .nav.is-small{max-width:760px}
