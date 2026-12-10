@@ -795,3 +795,21 @@ html:not(.js) .svc .tog{display:none}
 .fontpill{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:12px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--night);color:rgba(255,255,255,.8)}
 .fontpill a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .accpill{left:auto;right:12px}                                            /* the accent switch's pill (build.mjs, ACCENT_SWITCH), at the other corner */
+
+/* the menu bar on the largest screens, from 2500px wide (2026-12-10, Werner: "make the menu bar bigger on large screens
+   too", after the hero's headline and portrait grew there, css/heroes-c.css): it was 52px tall with 16px type on a
+   screen of 3840px. Here it is 72px with 22px type, and its buttons, its gaps and the small pill it shrinks to on the
+   way down grow with it, by about 1.375. Last in the file, so it also stands over the touch sizes above */
+@media (min-width:2500px){
+  .nav{top:16px;margin-top:16px;height:72px;gap:28px;padding:0 8px 0 28px;font-size:22px}
+  .nav.is-small{max-width:760px}
+  .nav .links{gap:6px}
+  .nav .links a{padding:11px 16px;font-size:22px}
+  .nav .pill{height:56px;gap:10px;padding:0 9px 0 22px;font-size:22px}
+  .nav .pill .arr{width:38px;height:38px}
+  .nav .pill svg{width:18px;height:18px}
+  .nav .mode{width:56px;height:56px;margin-left:-10px}
+  .nav .mode svg{width:24px;height:24px}
+  .nav .nav-back{right:calc(100% + 12px);width:72px;height:72px}
+  .nav .nav-back svg{width:22px;height:22px}
+}
