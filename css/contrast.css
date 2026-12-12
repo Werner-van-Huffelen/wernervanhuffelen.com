@@ -129,6 +129,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    page changes) */
 html.theming :not(.tw){view-transition-name:none !important}
 html.theming::view-transition-old(root),html.theming::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* and the same wave when the page changes (js/ripple.js, 2026-12-12, Werner: "I had this page transition ripple effect
+   [...] can you bring it back"): the new page arrives square by square from where the visitor clicked, the old one
+   stays whole under it rather than fading. The case pictures still glide to their new place above it */
+html.rippling::view-transition-old(root),html.rippling::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .tw{position:fixed;left:0;top:0;z-index:100;pointer-events:none;view-transition-name:theme-wave}
 ::view-transition-group(theme-wave),::view-transition-new(theme-wave){animation:none}
 

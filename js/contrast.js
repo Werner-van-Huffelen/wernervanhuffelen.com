@@ -38,80 +38,22 @@
     };
     sync();
     if (mq && mq.addEventListener) mq.addEventListener('change', sync);
-    /* the grid the wave runs on: the hero's own where there is one (its squares and lines, so the wave lands on them),
-       otherwise the same squares (1/32 of the width between the margins, 1/16 on a phone) from the left margin */
-    var lattice = function () {
-      var g = d.querySelector('.cx-1 .grid'), W = r.clientWidth, s, gr, m, sc, cs;
-      if (g) {
-        sc = g.closest('.cx-1'); cs = getComputedStyle(sc); gr = g.getBoundingClientRect(); m = parseFloat(cs.paddingLeft);
-        s = (sc.getBoundingClientRect().width - m - parseFloat(cs.paddingRight)) / (parseFloat(cs.getPropertyValue('--cols')) || 32);   /* as js/heroes.js measures it */
-        if (s > 0) return { c: s, x0: gr.left + m, y0: gr.top + (parseFloat(cs.getPropertyValue('--gh')) || 1200) };   /* --gh: the timeline's depth in the grid, more on the largest screens (css/heroes-c.css) */
-      }
-      m = parseFloat(getComputedStyle(d.querySelector('.foot') || d.body).paddingLeft) || 16;
-      s = (W - 2 * m) / (W <= 760 ? 16 : 32);
-      return { c: s, x0: m, y0: -(scrollY % s) };
-    };
+    /* the wave itself (its grid, the stepped shape of what has turned and the light at the front) is js/ripple.js's,
+       which the page changes use too (2026-12-12) */
     var DUR = 1200, DEEP = 6, wave = 0;   /* 1200ms, half the speed of 600 (2026-11-18, Werner: "The dark/light mode interaction still feels too fast can you reduce it in half"); 600 since 2026-11-17 ("too fast, can you reduce the speed to 600ms"); it was 400 after Juno's brief, 1150 before */                                     /* the switch's length (ms), and the lit band's depth in squares */
-    var ease = function (t) { return 1 - (1 - t) * (1 - t); };
     btn.addEventListener('click', function () {
-      var to = dark() ? 'light' : 'dark', me = ++wave, cv = null;
+      var to = dark() ? 'light' : 'dark', me = ++wave, w = null;
       var apply = function () {
         r.setAttribute('data-theme', to); try { localStorage.setItem('theme', to); } catch (e) { /* not kept */ } sync();
-        if (cv) d.body.appendChild(cv);
+        if (w) d.body.appendChild(w.cv);
       };
-      if (reduce || !d.startViewTransition) { apply(); return; }
-      var L = lattice(), c = L.c, W = r.clientWidth, H = innerHeight, b = btn.getBoundingClientRect();
-      var ox = b.left + b.width / 2, oy = b.top + b.height / 2, B = DEEP * c;
-      var far = Math.sqrt(Math.pow(Math.max(ox, W - ox), 2) + Math.pow(Math.max(oy, H - oy), 2)) + c, end = far + B;
-      var j0 = Math.floor(-L.y0 / c) - 1, j1 = Math.ceil((H - L.y0) / c);
-      /* what has turned at reach R: on each row of squares, the run whose middles are within R of the button (one run a
-         row, as a circle crosses a row once). The rows with a run follow one another (the widest at the button's row), so
-         together they are one stepped shape: drawn as its outline, down the right-hand steps and back up the left. Not
-         as a rectangle a row (until 2026-11-19, Werner: "there are still some visible lines (traces that dissappear)
-         shortly after you toggle between ligth and dark mode"): drawn on the graphics card, rectangles that meet edge to
-         edge can leave a hairline of the old colours along each row's edge until the switch ends */
-      var turned = function (R) {
-        var rows = [], j, y, dy, h, a, z, p, i, f = function (v) { return v.toFixed(1); };
-        for (j = j0; j <= j1; j++) {
-          y = L.y0 + j * c; dy = y + c / 2 - oy;
-          if (Math.abs(dy) >= R) continue;
-          h = Math.sqrt(R * R - dy * dy);
-          a = Math.ceil((ox - h - L.x0 - c / 2) / c); z = Math.floor((ox + h - L.x0 - c / 2) / c);
-          if (z < a) continue;
-          rows.push([y, L.x0 + a * c, L.x0 + (z + 1) * c]);   /* top, left, right */
-        }
-        if (!rows.length) return 'path("M0 0Z")';
-        p = 'M' + f(rows[0][1]) + ' ' + f(rows[0][0]);
-        for (i = 0; i < rows.length; i++) p += 'H' + f(rows[i][2]) + 'V' + f(rows[i][0] + c);
-        for (i = rows.length - 1; i >= 0; i--) p += 'H' + f(rows[i][1]) + 'V' + f(rows[i][0]);
-        return 'path("' + p + 'Z")';
-      };
-      var frames = [], n = Math.ceil(DUR / 16), k;
-      for (k = 0; k <= n; k++) frames.push({ offset: k / n, clipPath: turned(ease(k / n) * end), easing: 'step-end' });
-      /* the light at the front: a soft glow of the new accent, deepest just behind the front, over the band's depth
-         (DEEP squares); no squares or lines of its own */
-      cv = d.createElement('canvas');
-      var cx = cv.getContext && cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.className = 'tw'; cv.setAttribute('aria-hidden', 'true');
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-      var t0 = 0, drop = function () { if (cv.parentNode) cv.parentNode.removeChild(cv); }, acc = '', A = function (a) { return 'rgba(' + acc + ',' + a + ')'; };
-      var draw = function (now) {
-        if (me !== wave || !cx) { drop(); return; }
-        if (!t0) { t0 = now; acc = getComputedStyle(r).getPropertyValue('--acc').trim() || '124,107,255'; }   /* the new colours' accent: lime into dark, violet into light */
-        var t = Math.min(1, (now - t0) / DUR), R = ease(t) * end, g;
-        cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-        g = cx.createRadialGradient(ox, oy, Math.max(0, R - B), ox, oy, R + c);
-        g.addColorStop(0, A('0')); g.addColorStop(0.74, A('.16')); g.addColorStop(1, A('0'));
-        cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-        if (t < 1) requestAnimationFrame(draw); else drop();
-      };
+      if (reduce || !d.startViewTransition || !window.cxWave) { apply(); return; }
+      var b = btn.getBoundingClientRect();
+      w = window.cxWave.make(b.left + b.width / 2, b.top + b.height / 2, DUR, DEEP);   /* from the button outwards */
       r.classList.add('theming');
       var vt = d.startViewTransition(apply);
-      vt.ready.then(function () {
-        r.animate(frames, { duration: DUR, pseudoElement: '::view-transition-new(root)' });
-        requestAnimationFrame(draw);
-      }).catch(function () { drop(); /* skipped: the colours have changed anyway */ });
-      var done = function () { if (me === wave) r.classList.remove('theming'); drop(); };
+      vt.ready.then(w.start).catch(function () { w.drop(); /* skipped: the colours have changed anyway */ });
+      var done = function () { if (me === wave) r.classList.remove('theming'); w.drop(); };
       vt.finished.then(done, done);
     });
   })();

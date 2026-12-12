@@ -14,13 +14,14 @@
 <link rel="preload" href="assets/fonts/funnel-display-latin.woff2" as="font" type="font/woff2" crossorigin>   <!-- the headlines' font, from the site (css/contrast.css; 2026-11-16, was Google Fonts) -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&display=swap">
-<link rel="stylesheet" href="css/contrast.css?v=d156">
+<link rel="stylesheet" href="css/contrast.css?v=d157">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
+<script src="js/ripple.js?v=d157"></script>   <!-- the wave as the page changes, and the light and dark switch's (js/ripple.js): not deferred, it listens for the new page before it is first drawn -->
 <!-- the loading state (css/intro.css, js/intro.js): the hero's own animation, the nav and the sentence held back until "shipped" lands. On every visit (2026-12-09, Werner: "make it play on every visit"; it was once a session), not on a link into the page (/#work), not for a visitor who asked for less motion; should js/intro.js never arrive, the page shows itself after 8s -->
 <link rel="stylesheet" href="css/intro.css?v=d155">
 <script>(function(r){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;r.setAttribute('data-intro','');if(!location.hash){r.classList.add('intro-load');setTimeout(function(){if(!r.classList.contains('intro-shown'))r.classList.remove('intro-load')},8000)}}catch(e){}})(document.documentElement)</script>
 <script defer src="js/intro.js?v=d155"></script>
-<script defer src="js/contrast.js?v=d155"></script>
+<script defer src="js/contrast.js?v=d157"></script>
 <link rel="stylesheet" href="css/heroes.css?v=d151">
 <link rel="stylesheet" href="css/heroes-c.css?v=d155">
 <script defer src="js/heroes.js?v=d155"></script>
